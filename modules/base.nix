@@ -5,7 +5,7 @@
     isNormalUser = true;
     extraGroups = [ "wheel" "docker" ];
     openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAA... replace-with-your-public-key"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII4lxVb0JAX9YyaB2cYErgRmAAvkYJjb+8/U6X/dQSNL supernova.apex@proton.me"
     ];
   };
   # IaC purity: users and their keys come only from this file.
