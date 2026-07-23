@@ -1,0 +1,119 @@
+---
+name: homelab-context
+description: Background knowledge about this homelab's hardware limits, disk layout, network reality and the reasoning behind the stack choices. Load automatically whenever working on server, Ansible, Docker, networking or capacity topics in this repo.
+user-invocable: false
+---
+
+# Homelab context
+
+## The three constraints that decide almost everything
+
+**16 GB RAM.** Not a soft target. The full Atlassian stack the user's friend runs
+consumes ~26 GB; that path is closed until RAM is upgraded. Every architectural
+choice in this repo is downstream of this number. Working ceiling: 13 GB across all
+containers, 3 GB reserved for kernel, page cache and spikes.
+
+**Aged SATA SSDs.** The Samsung 840 Evo (250 GB) and Kingston V300 (120 GB) are both
+old consumer drives with unknown remaining endurance. Databases write constantly.
+Treat both as expendable: nothing irreplaceable lives only there, and backups go to
+the 1 TB spinning disk on a schedule. Recommend a new NVMe (the board has one M.2
+PCIe 3.0 x4 slot) before putting anything valuable on this host.
+
+**Consumer home network.** Assume CGNAT and a dynamic IP. Do not design anything that
+requires port forwarding or a static public address. Tailscale handles remote access;
+if a service must be publicly reachable later, the answer is a cheap VPS running a
+reverse proxy over a WireGuard tunnel, or Cloudflare Tunnel — not a call to the ISP.
+
+## Disk layout
+- `/` on the Samsung 840 Evo — OS, Docker images, container data
+- Kingston V300 — scratch, CI workspaces, build caches. Assume it can die. Do not
+  put database volumes here.
+- Seagate 1 TB — `/backup`, artifacts, log retention. Spinning rust: fine for
+  sequential writes, terrible for a database.
+
+## Things that look reasonable and are not
+- **OpenSearch/Elasticsearch for logs.** 2 GB heap minimum, realistically 4 GB.
+  Loki does the same job here in ~200 MB. If the user asks for OpenSearch, quote both
+  numbers before agreeing.
+- **GitLab with default settings.** The user chose GitLab deliberately (résumé value,
+  it IS the corporate experience being simulated) and it stays. But untuned Omnibus
+  eats 6-8 GB. The tunings in the gitlab role (puma workers 2, sidekiq 10, embedded
+  prometheus off, shared_buffers 256MB) are load-bearing; treat removing them as a
+  budget change that needs capacity-guard sign-off. If GitLab is ever swapped out,
+  Forgejo covers git + PRs + Actions in well under 1 GB.
+- **Kubernetes / k3s.** One node, one operator. The control plane alone costs
+  ~1 GB for scheduling capability that a single Compose file already provides.
+  Revisit only when there is a second machine.
+- **Running the OS from a USB stick.** Suggested in the user's chat logs. USB flash
+  has no wear levelling worth the name and dies under a server's write pattern.
+  There are SATA SSDs in the box; install to one of them.
+- **JVM services without `-Xmx`.** The JVM sizes its heap from *host* RAM, not from
+  the cgroup limit, in enough configurations that you should always set it explicitly.
+  SonarQube and Keycloak both need this.
+
+## NixOS, chosen deliberately
+The user chose NixOS over Debian+Ansible for maximum IaC — the whole OS is the
+flake, deploys are `nixos-rebuild --target-host`, rollback is the previous
+generation. Accepted costs: Nix learning curve and the fact that LLMs (including
+the one reading this) invent NixOS options. Consequences for you:
+- verify every uncertain option against search.nixos.org before writing it
+- `nix flake check` before anything reaches the host
+- prefer `nixos-rebuild test` for risky changes (reboot reverts)
+- never suggest imperative fixes on the host; `users.mutableUsers = false`
+- the Nix store is world-readable: secrets go through sops-nix, never literals
+- the user is learning Nix: one-line "why" comments on non-obvious idioms
+
+## Tracker and wiki are SaaS, on purpose
+Jira Cloud Free (10 users/site, one site per cohort) is the tracker and
+Confluence Cloud Free on the same site is the wiki: the "real Jira + real
+Confluence" sales argument, legally, at 0 MB of local RAM. Seeded via Jira REST API,
+linked to GitLab via the official integration. If anyone (including the user in
+a late-night mood) proposes self-hosting a tracker, point at the decision record
+in CLAUDE.md first.
+
+## Two wikis, do not confuse them
+1. In-simulation wiki: the fictional company's Confluence, per cohort site.
+   One cohort = one company = one Atlassian site (Jira+Confluence, <=10 users).
+   Cohort members share it with each other; cohorts don't share across, and
+   shouldn't - different cohorts are "different companies". Content is stamped
+   identically into every site by seed scripts; the master copy is this repo.
+2. School knowledge base: course materials, guides, FAQ - one canonical place
+   for ALL students forever. NOT in any cohort site. Lives as a static site on
+   GitLab Pages (mkdocs/docusaurus in a repo, published by GitLab CI on the
+   homelab). Self-hosted Outline only if collaborative editing is ever needed.
+
+## Architecture: ONE shared instance of everything
+The NixOS homelab hosts ONE GitLab, ONE Keycloak, etc. Students do NOT get their
+own instances of anything. A "student environment" is an account plus content:
+- a Keycloak user (SSO into everything)
+- membership in a GitLab group containing a seeded project: synthetic backlog,
+  git history with "coworkers'" commits, an open MR awaiting their review
+- a Jira Cloud board with tickets assigned to them
+Isolation = GitLab group permissions and Jira project roles, exactly like a real
+company. This is deliberate: shared instance with scoped access IS the corporate
+experience, and one GitLab serves 30 students as cheaply as 3.
+
+Never propose per-student instances, per-student containers, or per-student OS
+anything. If genuine multi-tenancy (separate orgs as customers) ever becomes
+real, it gets designed then, against paying demand - not speculatively now.
+
+## The showcase problem (solved, do not re-open as a blocker)
+Employers look at github.com/username, but the training happens in the private
+GitLab. This is not a flaw: private employer repos ARE the corporate reality
+being simulated. The public-portfolio layer is separate and built from three
+mechanics:
+1. Auto-generated completion artifact: metrics pulled from the GitLab API
+   (merged MRs, closed tickets, review comments) into a public certificate.
+2. GitLab push mirroring: student's branch mirrors to their own
+   github.com/username repo - commits with their email land in their public
+   contribution graph automatically. Killer feature; browser-exercise
+   competitors cannot replicate it (no git layer).
+3. Capstone: final feature shipped in the student's OWN public GitHub repo,
+   using the learned process (tickets, branches, self-reviewed MRs).
+Never propose making the homelab GitLab public to solve this.
+
+## Where this is going
+Phase 1 (now): the host up, GitLab + Keycloak running, one seeded demo project.
+Phase 2: student onboarding as scripts against GitLab/Jira/Keycloak APIs -
+create user, clone seed project into their group, assign tickets.
+Phase 3 (only if organizations pay for walled gardens): multi-tenancy. Not before.

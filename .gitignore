@@ -1,0 +1,5 @@
+*.retry
+.claude/settings.local.json
+ansible/group_vars/vault.yml
+.env
+*.key

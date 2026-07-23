@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(nix flake check*)",
+      "Bash(nix flake show*)",
+      "Bash(nix eval*)",
+      "Bash(nix search*)",
+      "Bash(nixos-rebuild build*)",
+      "Bash(nixos-rebuild dry-activate*)",
+      "Bash(nvd diff*)",
+      "Bash(nix fmt*)",
+      "Bash(nixos-option*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add*)",
+      "Bash(ssh homelab 'systemctl status*')",
+      "Bash(ssh homelab 'journalctl*')",
+      "Bash(ssh homelab 'docker ps*')",
+      "Bash(ssh homelab 'docker stats --no-stream*')",
+      "Bash(ssh homelab 'free -h*')",
+      "Bash(ssh homelab 'df -h*')",
+      "WebFetch(domain:forgejo.org)",
+      "WebFetch(domain:tailscale.com)",
+      "WebFetch(domain:search.nixos.org)",
+      "WebFetch(domain:nixos.org)",
+      "WebFetch(domain:wiki.nixos.org)"
+    ],
+    "ask": [
+      "Bash(nixos-rebuild switch*)",
+      "Bash(nixos-rebuild test*)",
+      "Bash(nixos-rebuild boot*)",
+      "Bash(git push*)",
+      "Bash(git commit*)"
+    ],
+    "deny": [
+      "Bash(rm -rf /*)",
+      "Bash(*mkfs*)",
+      "Bash(*dd if=*of=/dev/*)",
+      "Bash(*docker volume rm*)",
+      "Bash(*docker system prune*)",
+      "Bash(*iptables -F*)",
+      "Bash(*parted*)",
+      "Bash(*sgdisk*)",
+      "Bash(*--dangerously-skip-permissions*)",
+      "Read(./ansible/**/vault*)",
+      "Read(./**/.env)",
+      "Read(./**/*.key)",
+      "Read(./**/id_ed25519)"
+    ]
+  }
+}
