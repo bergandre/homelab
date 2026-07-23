@@ -1,6 +1,6 @@
 ---
 name: add-service
-description: Add a new self-hosted service to the homelab end to end - capacity check, Ansible role, compose template, Caddy route, Keycloak client, backup hook and runbook. Use when the user asks to add, install or deploy any new service.
+description: Add a new self-hosted service to the homelab end to end - capacity check, Nix module, Caddy route, Keycloak client, backup hook and runbook. Use when the user asks to add, install or deploy any new service.
 argument-hint: service name, e.g. "forgejo" or "sonarqube"
 ---
 

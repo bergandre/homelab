@@ -44,7 +44,8 @@
       "Bash(*parted*)",
       "Bash(*sgdisk*)",
       "Bash(*--dangerously-skip-permissions*)",
-      "Read(./ansible/**/vault*)",
+      "Read(./**/*.agekey)",
+      "Read(./**/keys.txt)",
       "Read(./**/.env)",
       "Read(./**/*.key)",
       "Read(./**/id_ed25519)"

@@ -1,6 +1,6 @@
 ---
 name: homelab-context
-description: Background knowledge about this homelab's hardware limits, disk layout, network reality and the reasoning behind the stack choices. Load automatically whenever working on server, Ansible, Docker, networking or capacity topics in this repo.
+description: Background knowledge about this homelab's hardware limits, disk layout, network reality and the reasoning behind the stack choices. Load automatically whenever working on server, Nix, Docker, networking or capacity topics in this repo.
 user-invocable: false
 ---
 
@@ -37,7 +37,7 @@ reverse proxy over a WireGuard tunnel, or Cloudflare Tunnel — not a call to th
   numbers before agreeing.
 - **GitLab with default settings.** The user chose GitLab deliberately (résumé value,
   it IS the corporate experience being simulated) and it stays. But untuned Omnibus
-  eats 6-8 GB. The tunings in the gitlab role (puma workers 2, sidekiq 10, embedded
+  eats 6-8 GB. The tunings in `modules/gitlab.nix` (puma workers 2, sidekiq 10, embedded
   prometheus off, shared_buffers 256MB) are load-bearing; treat removing them as a
   budget change that needs capacity-guard sign-off. If GitLab is ever swapped out,
   Forgejo covers git + PRs + Actions in well under 1 GB.

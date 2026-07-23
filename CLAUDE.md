@@ -36,8 +36,9 @@ only ever see browser tabs and a git remote.
    or a RAM upgrade rather than quietly overcommitting.
 4. **Every container gets `mem_limit` and a `healthcheck`.** No exceptions. An OOM
    killer that picks its own victim on a 16 GB box will take down Postgres.
-5. **No secrets in plaintext.** Use `ansible-vault` (or SOPS). `.env` files are
-   generated on the host from vaulted vars, never committed.
+5. **No secrets in plaintext.** Use sops-nix: secrets are encrypted in-repo and
+   decrypted on the host at activation. Never put a secret in a Nix string —
+   it would land world-readable in `/nix/store`.
 6. **No pirated software.** This is intended to become a paid product; a cracked
    Atlassian licence makes it unshippable. Use open-source equivalents (listed
    below) or genuinely free tiers.

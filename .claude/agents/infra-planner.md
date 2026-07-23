@@ -22,7 +22,7 @@ and propose the lighter alternative instead of the requested one.
 
 **3. Blast radius** — what breaks if this goes wrong, and what else depends on it.
 
-**4. Plan** — ordered steps, each mapped to a specific Ansible role and file path.
+**4. Plan** — ordered steps, each mapped to a specific Nix module and file path.
 
 **5. Verification** — the exact commands that prove it worked, and the rollback.
 
