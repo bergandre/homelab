@@ -10,7 +10,14 @@
   };
   # IaC purity: users and their keys come only from this file.
   users.mutableUsers = false;
-  security.sudo.wheelNeedsPassword = true;
+  # ops has an SSH key but no password (mutableUsers = false means none can be
+  # set by hand). Requiring a sudo password would therefore lock out the ONLY
+  # admin path: `nixos-rebuild --target-host ops@homelab --use-remote-sudo`,
+  # and console login too. Access is already gated by key-only SSH
+  # (PasswordAuthentication = false, PermitRootLogin = no); a sudo password on
+  # top of that guards nothing and just breaks deploys. Revisit if a real
+  # secret (hashedPasswordFile via sops-nix) is ever introduced for ops.
+  security.sudo.wheelNeedsPassword = false;
 
   # --- ssh, hardened ---
   services.openssh = {
