@@ -30,7 +30,9 @@ flake.nix, containing:
 - version and memory limit as a `let` binding at the top, commented
 - a Caddy route in `modules/caddy.nix` (or firewall note if Tailscale-only)
 - a Keycloak OIDC client, if the service speaks OIDC (most should)
-- a backup entry: what to dump, where it lands on `/backup`, how to restore
+- a backup entry: what to dump, and how it gets OFF this host. `/backup` is a
+  directory on the single Kingston SSD, not a separate disk — a dump that stays
+  there dies with the disk. Say where it is copied to and how to restore from there
 - secrets via sops-nix only
 
 ## 4. Review

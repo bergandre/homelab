@@ -8,6 +8,9 @@ in
     "d ${dataDir}/config 0750 root root -"
     "d ${dataDir}/logs   0750 root root -"
     "d ${dataDir}/data   0750 root root -"
+    # /backup is a plain directory on the one and only disk, NOT a separate
+    # drive. Anything left here dies with the Kingston. It is a staging area:
+    # the dump still has to be copied off this host to count as a backup.
     "d /backup/gitlab    0750 root root -"
   ];
 

@@ -13,13 +13,23 @@ only ever see browser tabs and a git remote.
 ## Hardware (fixed, do not assume otherwise)
 - CPU: AMD Ryzen 7 2700X, 8c/16t, no iGPU
 - Board: MSI B450 Gaming Plus (AM4), 1x M.2 PCIe 3.0 x4, 6x SATA
-- RAM: 16 GB DDR4-2666 (2x8) — **the binding constraint**
+- RAM: 16 GB (2x8) — **the binding constraint**. Two mismatched kits
+  (Crucial `BLS8G4D26BFSBK.8FD` + `IRP3600D4V64L18S/8G`), one per channel, running
+  at JEDEC 2133 MT/s with XMP off. They already failed to train together once.
+  Do not propose enabling XMP to "get the rated 2666" — the workload is not
+  memory-bandwidth-bound and the downside is a host that boots with 8 GB.
 - GPU: RX 5700 XT (present only because the CPU has no iGPU; headless after install)
-- Disks: Kingston V300 120 GB (SATA) — **the only disk in the machine**. It holds
-  the system, Docker images and all container data. There is no second disk: do
-  not plan scratch/backup/artifact volumes on separate spindles, and do not
-  assume a Samsung 840 Evo or Seagate 1 TB is available — they are not installed.
-  120 GB total is the disk budget; off-host backup is the only backup.
+- Disks: **exactly one.** Kingston V300 120 GB (SATA), stable path
+  `/dev/disk/by-id/ata-KINGSTON_SV300S37A120G_50026B774609ECB4`. It holds the
+  system, the Nix store, Docker images and every container volume.
+  There is no second drive and none is coming. Earlier drafts of this file listed
+  a Samsung 840 Evo and a Seagate BarraCuda 1 TB — **those disks do not exist and
+  are not owned.** If a diagnostic shows other SATA ports as `link down`, that is
+  simply empty ports; never read it as a cabling problem and never propose
+  reconnecting, reseating or checking cables for them.
+  Consequences that are not negotiable: no scratch volume, no local `/backup`
+  spindle, no artifact disk. 120 GB is the entire disk budget, and a real backup
+  means copying off this machine.
 - Network: home LAN behind consumer router, likely CGNAT, no static public IP
 
 ## Non-negotiable rules

@@ -13,13 +13,17 @@ consumes ~26 GB; that path is closed until RAM is upgraded. Every architectural
 choice in this repo is downstream of this number. Working ceiling: 13 GB across all
 containers, 3 GB reserved for kernel, page cache and spikes.
 
-**One 120 GB SATA SSD.** A single Kingston V300 is the entire storage of the machine:
-OS, Docker images, container data, CI artifacts, logs. There is no second disk, so
-there is no local backup target and no separate scratch volume — every design that
-starts "put that on the other drive" is unavailable. 120 GB is a hard budget: check
-free space before pulling images and keep artifact/log retention short. Backups must
-leave the host entirely. A second drive or an NVMe (the board has one free M.2
-PCIe 3.0 x4 slot) is the obvious first upgrade alongside RAM.
+**One 120 GB SATA SSD, and only one.** A single Kingston V300 is the entire storage
+of the machine: OS, Nix store, Docker images, container data, CI artifacts, logs.
+No Samsung, no Seagate, no spinning backup disk — earlier versions of this repo
+described a three-disk machine that never existed. Treat the count as settled: if
+`dmesg` shows other SATA ports `link down`, those ports are empty, not unplugged.
+
+Every design that starts "put that on the other drive" is unavailable. 120 GB is a
+hard budget: check free space before pulling images, keep artifact and log retention
+short. Backups must leave the host entirely. A second drive or an NVMe (the board has
+one free M.2 PCIe 3.0 x4 slot) is the obvious first upgrade — but it is a purchase to
+propose, not hardware to go looking for.
 
 **Consumer home network.** Assume CGNAT and a dynamic IP. Do not design anything that
 requires port forwarding or a static public address. Tailscale handles remote access;
