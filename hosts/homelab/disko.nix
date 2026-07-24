@@ -1,13 +1,16 @@
 # Declarative partitioning. Applied ONCE by nixos-anywhere at install time.
-# Layout: Samsung 840 Evo 250 GB = system disk.
-# The Kingston (scratch) and Seagate (backup) are added later as separate
-# fileSystems entries once their /dev/disk/by-id paths are known.
+# Layout: Kingston V300 120 GB = the only disk. ESP + one ext4 root, everything
+# (Nix store, Docker images, container volumes) lives on that root. There is no
+# second drive, so no scratch or backup fileSystems entry follows this file.
 {
   disko.devices.disk.system = {
     type = "disk";
-    # IMPORTANT: replace with the real stable path before install:
-    #   ls -l /dev/disk/by-id/ | grep -i samsung
-    device = "/dev/disk/by-id/ata-Samsung_SSD_840_EVO_250GB_REPLACE_ME";
+    # by-id, not /dev/sda: sdX ordering is not stable across boots and this
+    # config wipes whatever it points at. Derived from the installer's lsblk
+    # (KINGSTON SV300S37A120G, serial 50026B774609ECB4); VERIFY it resolves
+    # before installing:
+    #   ssh nixos@192.168.0.92 ls -l /dev/disk/by-id/ | grep -i kingston
+    device = "/dev/disk/by-id/ata-KINGSTON_SV300S37A120G_50026B774609ECB4";
     content = {
       type = "gpt";
       partitions = {

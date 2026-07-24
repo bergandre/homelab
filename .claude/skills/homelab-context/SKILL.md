@@ -13,11 +13,13 @@ consumes ~26 GB; that path is closed until RAM is upgraded. Every architectural
 choice in this repo is downstream of this number. Working ceiling: 13 GB across all
 containers, 3 GB reserved for kernel, page cache and spikes.
 
-**Aged SATA SSDs.** The Samsung 840 Evo (250 GB) and Kingston V300 (120 GB) are both
-old consumer drives with unknown remaining endurance. Databases write constantly.
-Treat both as expendable: nothing irreplaceable lives only there, and backups go to
-the 1 TB spinning disk on a schedule. Recommend a new NVMe (the board has one M.2
-PCIe 3.0 x4 slot) before putting anything valuable on this host.
+**One 120 GB SATA SSD.** A single Kingston V300 is the entire storage of the machine:
+OS, Docker images, container data, CI artifacts, logs. There is no second disk, so
+there is no local backup target and no separate scratch volume — every design that
+starts "put that on the other drive" is unavailable. 120 GB is a hard budget: check
+free space before pulling images and keep artifact/log retention short. Backups must
+leave the host entirely. A second drive or an NVMe (the board has one free M.2
+PCIe 3.0 x4 slot) is the obvious first upgrade alongside RAM.
 
 **Consumer home network.** Assume CGNAT and a dynamic IP. Do not design anything that
 requires port forwarding or a static public address. Tailscale handles remote access;
@@ -25,11 +27,16 @@ if a service must be publicly reachable later, the answer is a cheap VPS running
 reverse proxy over a WireGuard tunnel, or Cloudflare Tunnel — not a call to the ISP.
 
 ## Disk layout
-- `/` on the Samsung 840 Evo — OS, Docker images, container data
-- Kingston V300 — scratch, CI workspaces, build caches. Assume it can die. Do not
-  put database volumes here.
-- Seagate 1 TB — `/backup`, artifacts, log retention. Spinning rust: fine for
-  sequential writes, terrible for a database.
+Single disk, single filesystem. `/` on the Kingston V300 (120 GB) carries the OS,
+the Nix store, Docker images and every container volume. `/boot` is a 512 MB ESP on
+the same drive. That is the whole layout — see `hosts/homelab/disko.nix`.
+
+Consequences to hold onto:
+- No `/backup` mountpoint exists. Backup jobs write off-host or they are not backups.
+- No scratch disk for CI workspaces or build caches; they share the 120 GB with the
+  databases. Cap GitLab artifact and job-log retention rather than assuming space.
+- The Nix store grows with every generation. `nix-collect-garbage` on a timer is not
+  optional housekeeping here, it is capacity management.
 
 ## Things that look reasonable and are not
 - **OpenSearch/Elasticsearch for logs.** 2 GB heap minimum, realistically 4 GB.
@@ -46,7 +53,7 @@ reverse proxy over a WireGuard tunnel, or Cloudflare Tunnel — not a call to th
   Revisit only when there is a second machine.
 - **Running the OS from a USB stick.** Suggested in the user's chat logs. USB flash
   has no wear levelling worth the name and dies under a server's write pattern.
-  There are SATA SSDs in the box; install to one of them.
+  There is a SATA SSD in the box; install to it.
 - **JVM services without `-Xmx`.** The JVM sizes its heap from *host* RAM, not from
   the cgroup limit, in enough configurations that you should always set it explicitly.
   SonarQube and Keycloak both need this.

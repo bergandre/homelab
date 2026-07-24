@@ -1,7 +1,7 @@
 # День 1 — от коробки до `ssh homelab` (NixOS-издание)
 
-Цель: NixOS на Samsung SSD, весь конфиг — в этом репозитории, доступ снаружи
-через Tailscale. Есть два пути; выбери один.
+Цель: NixOS на Kingston SSD (единственный диск в машине), весь конфиг — в этом
+репозитории, доступ снаружи через Tailscale. Есть два пути; выбери один.
 
 ## Путь A — «максимальный IaC» (nixos-anywhere, рекомендую)
 Сервер ставится **с ноутбука одной командой**. Даже разметка диска — код
@@ -13,16 +13,19 @@
 2. **BIOS**: UEFI boot с флешки; Restore on AC Power Loss → Power On; XMP включить.
 3. Загрузился live-образ → на экране будет предложено задать пароль:
    `passwd` → узнать IP: `ip -4 a`. Это ВСЯ ручная работа на сервере.
-4. **На ноутбуке** — узнать точный by-id путь Samsung-диска:
-   `ssh nixos@192.168.1.50 -- lsblk -o NAME,SIZE,MODEL && ssh nixos@192.168.1.50 -- ls -l /dev/disk/by-id/`
-   → вписать его в `hosts/homelab/disko.nix` (строка REPLACE_ME).
-   Туда же — свой публичный ключ в `modules/base.nix`.
-5. **Установка одной командой с ноутбука** (сотрёт Samsung SSD — перепроверь by-id!):
+4. **На ноутбуке** — сверить by-id путь системного диска с тем, что записан в
+   `hosts/homelab/disko.nix`:
+   `ssh nixos@192.168.0.92 ls -l /dev/disk/by-id/ | grep -i kingston`
+   Диск в машине один (Kingston V300 120 GB) — но `/dev/sdX` всё равно не
+   использовать, disko стирает то, на что указывает. Ключ `ops` уже прописан
+   в `modules/base.nix`.
+5. **Установка одной командой с ноутбука** (сотрёт Kingston целиком — там ещё
+   лежат разделы от прошлой установки):
    ```
    nix run github:nix-community/nixos-anywhere -- \
      --flake .#homelab \
      --generate-hardware-config nixos-generate-config hosts/homelab/hardware-configuration.nix \
-     --target-host nixos@192.168.1.50
+     --target-host nixos@192.168.0.92
    ```
    Она разметит диск по disko.nix, соберёт систему из флейка, поставит и перезагрузит.
 6. Закоммить сгенерированный `hardware-configuration.nix` — теперь репозиторий
@@ -32,17 +35,17 @@
 `sh <(curl -L https://nixos.org/nix/install)`; на Windows — внутри WSL2).
 
 ## Путь B — классический (если A застрянет)
-Обычный установщик NixOS с флешки → минимальная установка на Samsung →
+Обычный установщик NixOS с флешки → минимальная установка на Kingston →
 после первой загрузки: склонировать репу, скопировать сгенерированный
 `/etc/nixos/hardware-configuration.nix` в `hosts/homelab/`,
 `sudo nixos-rebuild switch --flake .#homelab`. Дальше всё то же самое.
 
 ## После установки (оба пути)
-1. Проверка входа: `ssh ops@192.168.1.50` — должен пустить по ключу.
+1. Проверка входа: `ssh ops@192.168.0.92` — должен пустить по ключу.
    Пароли выключены декларативно (`PasswordAuthentication = false`), root закрыт.
-2. **DHCP reservation** на роутере → всегда 192.168.1.50.
+2. **DHCP reservation** на роутере → всегда 192.168.0.92.
 3. **Tailscale** (сервис уже включён конфигом, осталось залогинить устройство):
-   `ssh ops@192.168.1.50 -- sudo tailscale up`
+   `ssh ops@192.168.0.92 -- sudo tailscale up`
    → открыть выданную ссылку, подтвердить. Поставить Tailscale на ноутбук.
 4. `~/.ssh/config` на ноутбуке:
    ```

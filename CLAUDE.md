@@ -15,8 +15,11 @@ only ever see browser tabs and a git remote.
 - Board: MSI B450 Gaming Plus (AM4), 1x M.2 PCIe 3.0 x4, 6x SATA
 - RAM: 16 GB DDR4-2666 (2x8) — **the binding constraint**
 - GPU: RX 5700 XT (present only because the CPU has no iGPU; headless after install)
-- Disks: Samsung 840 Evo 250 GB (SATA, aged), Kingston V300 120 GB (SATA, aged,
-  treat as unreliable), Seagate BarraCuda 1 TB 7200 (backups/artifacts only)
+- Disks: Kingston V300 120 GB (SATA) — **the only disk in the machine**. It holds
+  the system, Docker images and all container data. There is no second disk: do
+  not plan scratch/backup/artifact volumes on separate spindles, and do not
+  assume a Samsung 840 Evo or Seagate 1 TB is available — they are not installed.
+  120 GB total is the disk budget; off-host backup is the only backup.
 - Network: home LAN behind consumer router, likely CGNAT, no static public IP
 
 ## Non-negotiable rules
