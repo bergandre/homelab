@@ -20,6 +20,22 @@
         "type": "github"
       }
     },
+    "hourglass-bot": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792816881,
+        "narHash": "sha256-Zf+J+ivNuZxdb7hNMFON8nLY2X3zADWNzxi3G2Wa3rY=",
+        "ref": "refs/heads/main",
+        "rev": "8872b46840ae58d23a9434f15a5aa50e4d59d0a8",
+        "revCount": 1,
+        "type": "git",
+        "url": "ssh://git@github.com/bergandre/hourglass-registration-bot"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/bergandre/hourglass-registration-bot"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1784707089,
@@ -39,6 +55,7 @@
     "root": {
       "inputs": {
         "disko": "disko",
+        "hourglass-bot": "hourglass-bot",
         "nixpkgs": "nixpkgs",
         "sops-nix": "sops-nix"
       }

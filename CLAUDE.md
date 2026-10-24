@@ -123,6 +123,9 @@ here to learn. Do not propose migrating back to Ansible.
   `hosts/homelab/`.
 - Services run as OCI containers via `virtualisation.oci-containers`, each with
   `--memory=` and pinned image tags in `extraOptions`/`image`.
+  Exception: small single-process tools packaged straight from nixpkgs (e.g.
+  `hourglass-bot`) may be plain systemd services, with `MemoryMax=` standing in
+  for `--memory=` and `Restart=always` for the healthcheck.
 - Runbooks in `docs/NN-topic.md`, numbered in the order a human would do them.
 - Commit messages: `<module>: <imperative>` e.g. `base: harden sshd`.
 - Deploy command (the only one): 

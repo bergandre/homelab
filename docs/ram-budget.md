@@ -8,8 +8,9 @@ for at least 30 minutes under normal load. Estimates are for planning only.
 
 | Service | mem_limit | estimated | measured | notes |
 |---|---|---|---|---|
-| _(none yet)_ | | | | |
-| **Total** | **0** | **0** | **0** | headroom: 13000 MB |
+| GitLab CE | 5120 MB | ~4300 MB | ~3000 MB (fresh start, not yet 30 min) | container |
+| hourglass-bot | 256 MB | ~80 MB | | systemd `MemoryMax`, not a container; personal, not part of the simulator |
+| **Total** | **5376 MB** | **~4380 MB** | | headroom vs ceiling: 7624 MB (by limits) |
 
 ## Phase 1 plan (GitLab-centered, 16 GB)
 

@@ -6,7 +6,7 @@ keys:
   # Reinstalling the host regenerates that key -> update this and `sops updatekeys`.
   - &homelab age1pgjemtsw7f4nz849eq2rc70aurwaer967afdk8g0mug4m0c95emqve7zmy
 creation_rules:
-  - path_regex: ^secrets/[^/]+\.yaml$
+  - path_regex: ^secrets/[^/]+\.(yaml|bin)$
     key_groups:
       - age:
           - *admin
