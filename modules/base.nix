@@ -19,10 +19,28 @@
   # secret (hashedPasswordFile via sops-nix) is ever introduced for ops.
   security.sudo.wheelNeedsPassword = false;
 
+  # Break-glass console account: keyboard + monitor on the box, no network
+  # needed. Password-only and barred from SSH (AllowUsers below), so losing
+  # the ops key is recoverable without an installer USB.
+  users.users.admin = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" ];
+    hashedPasswordFile = config.sops.secrets.admin-password-hash.path;
+  };
+
+  # --- secrets ---
+  sops.defaultSopsFile = ../secrets/homelab.yaml;
+  # The host decrypts with its own SSH host key; recipients live in .sops.yaml.
+  sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+  # neededForUsers: decrypted before users are created, otherwise the first
+  # activation would set up admin with no password at all.
+  sops.secrets.admin-password-hash.neededForUsers = true;
+
   # --- ssh, hardened ---
   services.openssh = {
     enable = true;
     settings = {
+      AllowUsers = [ "ops" ];
       PermitRootLogin = "no";
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
@@ -45,6 +63,9 @@
   # --- basics ---
   environment.systemPackages = with pkgs; [ git htop tmux nvd ];
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # Deploys push locally built (unsigned) paths as ops. ops already has
+  # passwordless sudo, so trusting it with the daemon grants nothing new.
+  nix.settings.trusted-users = [ "root" "ops" ];
   # Keep old generations for rollback, but don't hoard forever:
   nix.gc = {
     automatic = true;
