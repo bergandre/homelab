@@ -33,6 +33,7 @@
         ./modules/base.nix
         ./modules/gitlab.nix
         ./modules/hourglass-bot.nix
+        ./modules/vaultwarden.nix
       ];
     };
   };
