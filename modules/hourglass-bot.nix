@@ -33,7 +33,7 @@ let
   };
 in
 {
-  # Personal Telegram userbot, not part of the corp simulator. A plain systemd
+  # Personal Telegram userbot. A plain systemd
   # service rather than a container: no image to build, and MemoryMax gives the
   # same hard limit as --memory.
 

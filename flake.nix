@@ -1,5 +1,5 @@
 {
-  description = "homelab - corp-environment simulator, one host";
+  description = "homelab - personal services, one host";
 
   inputs = {
     # Current stable; bump deliberately when 26.11 lands.
@@ -31,7 +31,6 @@
         ./hosts/homelab/hardware-configuration.nix
         ./hosts/homelab/configuration.nix
         ./modules/base.nix
-        ./modules/gitlab.nix
         ./modules/hourglass-bot.nix
         ./modules/vaultwarden.nix
       ];

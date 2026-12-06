@@ -51,7 +51,7 @@
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [ 22 ];
-    # Everything else (GitLab UI etc.) is reached over the Tailscale interface.
+    # Everything else is reached over the Tailscale interface.
     trustedInterfaces = [ "tailscale0" ];
   };
   services.tailscale.enable = true;
