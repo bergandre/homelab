@@ -155,7 +155,8 @@ in
     };
     environmentFiles = [ secrets."mfp-mcp/auth-env".path ]; # PASSWORD
     volumes = [ "${root}/auth:/data" ];
-    cmd = [ "http://127.0.0.1:8484/mcp" ];
+    # Base URL only: the gateway appends the request path (/mcp) itself.
+    cmd = [ "http://127.0.0.1:8484" ];
     extraOptions = hardening ++ [
       "--network=container:mfp-mcp-ts"
       "--memory=128m"
