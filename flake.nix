@@ -36,6 +36,7 @@
         ./modules/hourglass-bot.nix
         ./modules/vaultwarden.nix
         ./modules/obsidian-mcp.nix
+        ./modules/mfp-mcp.nix
       ];
     };
   };

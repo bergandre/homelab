@@ -2,8 +2,8 @@
 
 ## What this repo is
 Infrastructure-as-code for a single self-hosted NixOS server that runs the
-user's personal services: `hourglass-bot`, Vaultwarden, and the Obsidian MCP
-server (`obsidian-mcp`). NixOS is the user's host-OS choice and learning
+user's personal services: `hourglass-bot`, Vaultwarden, and two MCP servers for
+Claude chat (`obsidian-mcp`, `mfp-mcp`). NixOS is the user's host-OS choice and learning
 project.
 
 The host was started as a simulated corporate SDLC environment (GitLab,
@@ -64,13 +64,13 @@ Access is **Tailscale-only**: nothing is port-forwarded, the firewall opens
 only SSH, and services are reached over the tailnet (`tailscale serve` gives
 them HTTPS on the host's MagicDNS name).
 
-**One deliberate exception (2026-12-06): `obsidian-mcp`.** Claude's connectors
-call from Anthropic's cloud, so the MCP server needs a public HTTPS address. It
-gets one through Tailscale Funnel on a tailnet node of its own (a sidecar
-container, `obsidian-mcp.<tailnet>.ts.net`), never on the host's name, where
-Vaultwarden is served. TLS ends on this box and the server requires OAuth. Do
-not enable Funnel on the host node and do not add a second public service
-without the user deciding it explicitly.
+**Deliberate exceptions (2026-12-06): `obsidian-mcp` and `mfp-mcp`.** Claude's
+connectors call from Anthropic's cloud, so an MCP server needs a public HTTPS
+address. Each gets one through Tailscale Funnel on a tailnet node of its own (a
+sidecar container, `<name>.<tailnet>.ts.net`), never on the host's name, where
+Vaultwarden is served. TLS ends on this box and each requires OAuth. Do not
+enable Funnel on the host node and do not add another public service without
+the user deciding it explicitly.
 
 ## Stack
 | Layer | Choice | Why |

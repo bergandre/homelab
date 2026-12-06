@@ -14,7 +14,10 @@ are for planning only.
 | obsidian-sync (5 vaults) | 5 × 256 = 1280 MB | ~200 MB | | systemd `MemoryMax`, one `ob sync` per vault; ~40 MB each is a third-party figure from macOS |
 | vault-cortex | 512 MB | ~100 MB | | container; 80-103 MB seen on the workstation over two small vaults, embeddings off |
 | obsidian-mcp-ts | 128 MB | ~45 MB | | container; 43 MB seen on the workstation while logged out |
-| **Total** | **2432 MB** | **~485 MB** | | headroom vs ceiling: 10568 MB (by limits) |
+| mfp-mcp | 256 MB | ~55 MB | | container; 55 MB seen on the workstation, idle |
+| mfp-mcp-auth | 128 MB | ~12 MB | | container; 11-12 MB seen on the workstation |
+| mfp-mcp-ts | 128 MB | ~45 MB | | container; same image as obsidian-mcp-ts |
+| **Total** | **2944 MB** | **~597 MB** | | headroom vs ceiling: 10056 MB (by limits) |
 
 Known ways this grows:
 - Semantic search in vault-cortex (`EMBEDDING_ENABLED=true`): upstream says a
