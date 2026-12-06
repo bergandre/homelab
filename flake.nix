@@ -4,6 +4,8 @@
   inputs = {
     # Current stable; bump deliberately when 26.11 lands.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # Only for packages stable does not carry yet (modules/obsidian-mcp.nix).
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -20,10 +22,10 @@
     };
   };
 
-  outputs = { self, nixpkgs, disko, sops-nix, hourglass-bot }: {
+  outputs = { self, nixpkgs, nixpkgs-unstable, disko, sops-nix, hourglass-bot }: {
     nixosConfigurations.homelab = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
-      specialArgs = { inherit hourglass-bot; };
+      specialArgs = { inherit hourglass-bot nixpkgs-unstable; };
       modules = [
         disko.nixosModules.disko
         sops-nix.nixosModules.sops
@@ -33,6 +35,7 @@
         ./modules/base.nix
         ./modules/hourglass-bot.nix
         ./modules/vaultwarden.nix
+        ./modules/obsidian-mcp.nix
       ];
     };
   };

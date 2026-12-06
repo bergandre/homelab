@@ -1,14 +1,16 @@
-# Homelab — corp-environment simulator
+# Homelab — personal services
 
 ## What this repo is
-Infrastructure-as-code for a single self-hosted server that runs a simulated
-corporate SDLC environment (issue tracker, git + code review, CI, quality gate,
-wiki, SSO). End goal: students practice real corporate workflows in a shared, simulated
-company. ONE instance of each service (GitLab, Keycloak, ...) on this NixOS
-host; a "student environment" is an account + seeded content (GitLab group with
-synthetic project, Jira board), isolated by permissions - never by separate
-instances. NixOS is the user's host-OS choice and learning project; students
-only ever see browser tabs and a git remote.
+Infrastructure-as-code for a single self-hosted NixOS server that runs the
+user's personal services: `hourglass-bot`, Vaultwarden, and the Obsidian MCP
+server (`obsidian-mcp`). NixOS is the user's host-OS choice and learning
+project.
+
+The host was started as a simulated corporate SDLC environment (GitLab,
+Keycloak, CI, ...) for students. **That project is dead** (decided 2026-12-06):
+its module is removed, and nothing from it should be proposed, budgeted for or
+kept alive. `docs/stack-vs-friend.md` and the early runbooks still mention it
+as history.
 
 ## Hardware (fixed, do not assume otherwise)
 - CPU: AMD Ryzen 7 2700X, 8c/16t, no iGPU
@@ -48,70 +50,37 @@ only ever see browser tabs and a git remote.
    headroom for kernel/page cache/spikes), refuse and propose a lighter alternative
    or a RAM upgrade rather than quietly overcommitting.
 4. **Every container gets `mem_limit` and a `healthcheck`.** No exceptions. An OOM
-   killer that picks its own victim on a 16 GB box will take down Postgres.
+   killer that picks its own victim will take down whatever matters most.
 5. **No secrets in plaintext.** Use sops-nix: secrets are encrypted in-repo and
    decrypted on the host at activation. Never put a secret in a Nix string —
    it would land world-readable in `/nix/store`.
-6. **No pirated software.** This is intended to become a paid product; a cracked
-   Atlassian licence makes it unshippable. Use open-source equivalents (listed
-   below) or genuinely free tiers.
+6. **No pirated software.** Use open-source equivalents or genuinely free tiers.
 7. **Destructive commands need explicit confirmation in the same message.**
    `mkfs`, `dd`, `rm -rf` outside `/tmp`, `docker volume rm`, partition edits,
    `iptables -F`, anything touching `/dev/sd*` or `/dev/nvme*`.
 
-## Domain
-The project domain is **glava7.eu** (temporary working name, may be rebranded).
-- Self-hosted services get subdomains: gitlab.glava7.eu, auth.glava7.eu,
-  grafana.glava7.eu, docs.glava7.eu (GitLab Pages knowledge base).
-- TLS via Caddy with the DNS-01 challenge (Let's Encrypt), so certificates are
-  issued WITHOUT any ports open to the internet; access stays Tailscale-only.
-  DNS zone should live somewhere with an API (e.g. Cloudflare) for this.
-- Jira/Confluence Cloud Free does NOT support custom domains: cohort sites live
-  at <name>.atlassian.net. This is accepted and even realistic - real companies
-  use companyname.atlassian.net too. Do not propose paid Atlassian tiers to fix it.
+## Network exposure
+Access is **Tailscale-only**: nothing is port-forwarded, the firewall opens
+only SSH, and services are reached over the tailnet (`tailscale serve` gives
+them HTTPS on the host's MagicDNS name).
 
-## Chosen stack (phase 1)
+**One deliberate exception (2026-12-06): `obsidian-mcp`.** Claude's connectors
+call from Anthropic's cloud, so the MCP server needs a public HTTPS address. It
+gets one through Tailscale Funnel on a tailnet node of its own (a sidecar
+container, `obsidian-mcp.<tailnet>.ts.net`), never on the host's name, where
+Vaultwarden is served. TLS ends on this box and the server requires OAuth. Do
+not enable Funnel on the host node and do not add a second public service
+without the user deciding it explicitly.
+
+## Stack
 | Layer | Choice | Why |
 |---|---|---|
 | OS | NixOS 26.05, flake-based | the user's explicit choice: maximum IaC — the whole OS is declared in this repo |
 | Config mgmt | the flake itself; deploys via `nixos-rebuild --target-host` over SSH | no Ansible, no agents, rollback = previous generation |
 | Partitioning | disko | even the disk layout is code |
 | Secrets | sops-nix | encrypted in-repo, decrypted on the host at activation |
-| Runtime | Docker + Compose v2 | not k8s — 16 GB, single node |
-| Ingress | Caddy | automatic TLS, 15-line config |
+| Runtime | Docker via `virtualisation.oci-containers`, or plain systemd | not k8s — 16 GB, single node |
 | Remote access | Tailscale | no port-forwarding, no static IP, works behind CGNAT |
-| SSO | Keycloak (OIDC) | replaces the LDAP/LAM idea; GitLab speaks OIDC natively |
-| Git + review + CI + issues + wiki | GitLab CE, memory-tuned | user's explicit choice; carries the roles of Bitbucket, Jenkins, Jira and Confluence in phase 1 |
-| Quality gate | SonarQube CE, `-Xmx1g` | deferred until after GitLab is stable |
-| Logs/metrics | Grafana + Loki + Prometheus | GitLab's embedded monitoring is disabled to save ~1 GB |
-
-## Issue tracker decision (recorded 2026-07)
-Real Jira is a sales argument ("you'll work in the actual Jira"), and the user
-wants to keep it. The only legal path is **Jira Cloud Free** (10 users per site,
-one free site per cohort). Self-hosted Jira is not an option: Server licences are
-discontinued, Data Center is enterprise-priced, and a cracked licence makes the
-product unsellable. Therefore:
-- Tracker = Jira Cloud Free, one site per cohort, seeded via the Jira REST API.
-- Integrate with self-hosted GitLab via the official GitLab-Jira integration
-  (smart commits, development panel).
-- Plane remains the documented fallback if Atlassian changes free-tier terms.
-- Nothing tracker-related runs on this host. Do not add Plane/Redmine/etc. to the
-  RAM budget unless the user explicitly revisits this decision.
-Wiki = **Confluence Cloud Free** (same Atlassian site and 10-user pool as the
-Jira Free site, natively integrated with it). This is a deliberate choice: real
-Confluence is a standard corporate skill in its own right, and self-hosting it
-would cost ~4.4 GiB (measured on the friend's server). GitLab wiki is used only
-for code-adjacent technical docs, mirroring how real companies split the two.
-Seed content for students includes a fictional company Confluence space
-(onboarding page, ADRs, a slightly stale runbook) created via the Confluence
-REST API. Nothing wiki-related is self-hosted.
-
-GitLab on 16 GB works ONLY memory-tuned: `puma['worker_processes'] = 2`,
-`sidekiq['concurrency'] = 10`, `prometheus_monitoring['enable'] = false`,
-`postgresql['shared_buffers'] = "256MB"`. mem_limit 5120 MB. Never remove these
-tunings without checking the budget. Plane (dedicated issue tracker) and Outline
-are deferred until the RAM upgrade (+32 GB DIMM); until then GitLab issues and
-GitLab wiki fill those roles.
 
 Debian+Ansible was the original plan and was replaced by explicit user decision:
 "as much IaC as possible" — which is NixOS's thesis. The known costs (Nix learning
