@@ -2,13 +2,13 @@
 let
   # MagicDNS name of this host: <hostname>.<tailnet>.ts.net. The tailnet part
   # is shown in the Tailscale admin console under DNS.
-  tailnet = "CHANGEME.ts.net";
-  port = 8222; # 8080 and 8929 belong to GitLab
+  tailnet = "tail725bf0.ts.net";
+  port = 8222;
   # true only until the one account exists, then false and redeploy.
   signupsAllowed = true;
 in
 {
-  # Personal password vault, not part of the corp simulator. Vaultwarden is the
+  # Personal password vault. Vaultwarden is the
   # Rust reimplementation of the Bitwarden server: one process and SQLite,
   # where the official server wants MSSQL and several GB of RAM. A plain
   # systemd service from nixpkgs, same reasoning as hourglass-bot.
