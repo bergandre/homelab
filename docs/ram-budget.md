@@ -17,7 +17,8 @@ are for planning only.
 | mfp-mcp | 256 MB | ~55 MB | | container; 55 MB seen on the workstation, idle |
 | mfp-mcp-auth | 128 MB | ~12 MB | | container; 11-12 MB seen on the workstation |
 | mfp-mcp-ts | 128 MB | ~45 MB | | container; same image as obsidian-mcp-ts |
-| **Total** | **2944 MB** | **~597 MB** | | headroom vs ceiling: 10056 MB (by limits) |
+| minidlna | none | ~20 MB | | no `MemoryMax`, user's decision after an OOM kill at 128 MB on 2026-12-12 |
+| **Total** | **2944 MB** + minidlna | **~617 MB** | | headroom vs ceiling: 10056 MB (by limits, minidlna unbounded) |
 
 Known ways this grows:
 - Semantic search in vault-cortex (`EMBEDDING_ENABLED=true`): upstream says a

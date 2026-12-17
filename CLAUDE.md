@@ -72,6 +72,11 @@ Vaultwarden is served. TLS ends on this box and each requires OAuth. Do not
 enable Funnel on the host node and do not add another public service without
 the user deciding it explicitly.
 
+**LAN exception (2026-12-12): `minidlna`.** DLNA discovery is SSDP multicast,
+which does not cross the tailnet, so TCP 8200 and UDP 1900 are open on the LAN
+NIC only (`networking.firewall.interfaces.<nic>`), never on every interface and
+never port-forwarded.
+
 ## Stack
 | Layer | Choice | Why |
 |---|---|---|

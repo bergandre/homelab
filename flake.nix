@@ -37,6 +37,7 @@
         ./modules/vaultwarden.nix
         ./modules/obsidian-mcp.nix
         ./modules/mfp-mcp.nix
+        ./modules/minidlna.nix
       ];
     };
   };
