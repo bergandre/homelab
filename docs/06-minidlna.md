@@ -1,7 +1,7 @@
 # 06 — MiniDLNA (media server on the LAN)
 
-DLNA server for TVs and players on the home network. systemd unit `minidlna`,
-`MemoryMax=128M`, serves video from `/srv/videos` (owner `ops`, mode 0755).
+DLNA server for TVs and players on the home network. systemd unit `minidlna`
+(no `MemoryMax`, see `ram-budget.md`), serves video from `/srv/videos` (owner `ops`, mode 0755).
 Database and thumbnails in `/var/cache/minidlna`. Shows up on clients under the
 host name, `homelab`.
 
