@@ -63,7 +63,7 @@
   # --- basics ---
   # ghostty.terminfo: the workstation's terminal; without it ncurses tools
   # (sudo -i, htop, tmux) fail with "unknown terminal type".
-  environment.systemPackages = with pkgs; [ git htop tmux nvd ghostty.terminfo btop vim fastfetch yt-dlp ];
+  environment.systemPackages = with pkgs; [ git htop tmux nvd ghostty.terminfo btop vim fastfetch yt-dlp ffmpeg-headless ];
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   # Deploys push locally built (unsigned) paths as ops. ops already has
   # passwordless sudo, so trusting it with the daemon grants nothing new.
