@@ -38,6 +38,7 @@
         ./modules/obsidian-mcp.nix
         ./modules/mfp-mcp.nix
         ./modules/minidlna.nix
+        ./modules/wow-dump.nix
       ];
     };
   };
